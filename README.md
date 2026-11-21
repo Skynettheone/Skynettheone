@@ -30,6 +30,8 @@ const skynet = {
   <img src="https://raw.githubusercontent.com/pheralb/svgl/main/static/library/java.svg" width="36" height="36" alt="Java" title="Java" />&nbsp;&nbsp;
   <img src="https://raw.githubusercontent.com/pheralb/svgl/main/static/library/react_dark.svg" width="36" height="36" alt="React" title="React" />&nbsp;&nbsp;
   <img src="https://raw.githubusercontent.com/pheralb/svgl/main/static/library/nextjs_icon_dark.svg" width="36" height="36" alt="Next.js" title="Next.js" />&nbsp;&nbsp;
+  <img src="https://raw.githubusercontent.com/pheralb/svgl/main/static/library/svelte.svg" width="36" height="36" alt="Svelte" title="Svelte" />&nbsp;&nbsp;
+  <img src="https://raw.githubusercontent.com/pheralb/svgl/main/static/library/astro-icon-dark.svg" width="36" height="36" alt="Astro" title="Astro" />&nbsp;&nbsp;
   <img src="https://raw.githubusercontent.com/pheralb/svgl/main/static/library/tailwindcss.svg" width="36" height="36" alt="Tailwind CSS" title="Tailwind CSS" />&nbsp;&nbsp;
   <img src="https://raw.githubusercontent.com/pheralb/svgl/main/static/library/shadcn-ui_dark.svg" width="36" height="36" alt="shadcn/ui" title="shadcn/ui" />&nbsp;&nbsp;
   <img src="https://raw.githubusercontent.com/pheralb/svgl/main/static/library/radix-ui_dark.svg" width="36" height="36" alt="Radix UI" title="Radix UI" />&nbsp;&nbsp;
@@ -38,6 +40,7 @@ const skynet = {
   <img src="https://raw.githubusercontent.com/pheralb/svgl/main/static/library/css.svg" width="36" height="36" alt="CSS" title="CSS" />&nbsp;&nbsp;
   <img src="https://raw.githubusercontent.com/pheralb/svgl/main/static/library/nodejs.svg" width="36" height="36" alt="Node.js" title="Node.js" />&nbsp;&nbsp;
   <img src="https://raw.githubusercontent.com/pheralb/svgl/main/static/library/expressjs_dark.svg" width="36" height="36" alt="Express" title="Express" />&nbsp;&nbsp;
+  <img src="https://raw.githubusercontent.com/pheralb/svgl/main/static/library/hono.svg" width="36" height="36" alt="Hono" title="Hono" />&nbsp;&nbsp;
   <img src="https://raw.githubusercontent.com/pheralb/svgl/main/static/library/spring.svg" width="36" height="36" alt="Spring Boot" title="Spring Boot" />&nbsp;&nbsp;
   <img src="https://raw.githubusercontent.com/pheralb/svgl/main/static/library/postgresql.svg" width="36" height="36" alt="PostgreSQL" title="PostgreSQL" />&nbsp;&nbsp;
   <img src="https://raw.githubusercontent.com/pheralb/svgl/main/static/library/mongodb-icon-dark.svg" width="36" height="36" alt="MongoDB" title="MongoDB" />&nbsp;&nbsp;
