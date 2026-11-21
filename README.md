@@ -31,6 +31,7 @@ const skynet = {
   <img src="https://raw.githubusercontent.com/pheralb/svgl/main/static/library/react_dark.svg" width="36" height="36" alt="React" title="React" />&nbsp;&nbsp;
   <img src="https://raw.githubusercontent.com/pheralb/svgl/main/static/library/nextjs_icon_dark.svg" width="36" height="36" alt="Next.js" title="Next.js" />&nbsp;&nbsp;
   <img src="https://raw.githubusercontent.com/pheralb/svgl/main/static/library/svelte.svg" width="36" height="36" alt="Svelte" title="Svelte" />&nbsp;&nbsp;
+  <img src="https://raw.githubusercontent.com/pheralb/svgl/main/static/library/vue.svg" width="36" height="36" alt="Vue" title="Vue" />&nbsp;&nbsp;
   <img src="https://raw.githubusercontent.com/pheralb/svgl/main/static/library/astro-icon-dark.svg" width="36" height="36" alt="Astro" title="Astro" />&nbsp;&nbsp;
   <img src="https://raw.githubusercontent.com/pheralb/svgl/main/static/library/tailwindcss.svg" width="36" height="36" alt="Tailwind CSS" title="Tailwind CSS" />&nbsp;&nbsp;
   <img src="https://raw.githubusercontent.com/pheralb/svgl/main/static/library/shadcn-ui_dark.svg" width="36" height="36" alt="shadcn/ui" title="shadcn/ui" />&nbsp;&nbsp;
@@ -62,6 +63,7 @@ const skynet = {
   <img src="https://raw.githubusercontent.com/pheralb/svgl/main/static/library/github_dark.svg" width="36" height="36" alt="GitHub" title="GitHub" />&nbsp;&nbsp;
   <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/githubactions/githubactions-original.svg" width="36" height="36" alt="GitHub Actions" title="GitHub Actions" />&nbsp;&nbsp;
   <img src="https://raw.githubusercontent.com/pheralb/svgl/main/static/library/postman.svg" width="36" height="36" alt="Postman" title="Postman" />&nbsp;&nbsp;
+  <img src="https://raw.githubusercontent.com/pheralb/svgl/main/static/library/vitest.svg" width="36" height="36" alt="Vitest" title="Vitest" />&nbsp;&nbsp;
   <img src="https://raw.githubusercontent.com/pheralb/svgl/main/static/library/pnpm_dark.svg" width="36" height="36" alt="pnpm" title="pnpm" />&nbsp;&nbsp;
   <img src="https://raw.githubusercontent.com/pheralb/svgl/main/static/library/turborepo-icon-dark.svg" width="36" height="36" alt="Turborepo" title="Turborepo" />&nbsp;&nbsp;
   <img src="https://raw.githubusercontent.com/pheralb/svgl/main/static/library/sentry.svg" width="36" height="36" alt="Sentry" title="Sentry" />&nbsp;&nbsp;
