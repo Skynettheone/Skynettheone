@@ -10,6 +10,8 @@ from collections import deque
 
 ROWS, STEP, DOT, PAD = 7, 16, 5, 8
 BODY = 7
+SPEED = 12  # dots a second: five frames each at 60 Hz, so turns stay smooth
+WALK = 88  # percent of the loop spent moving
 GLYPHS = {
     "S": "### #.. ### ..# ###", "T": "### .#. .#. .#. .#.", "I": "# # # # #",
     "L": "#.. #.. #.. #.. ###", "E": "### #.. ##. #.. ###", "A": "### #.# ### #.# #.#",
@@ -100,40 +102,44 @@ def route(targets, cells, cols):
         path.append((path[-1][0] + 1, path[-1][1]))
     return path
 
-def dots(cells):
-    """Round-capped points, grouped so every colour and size is a single element."""
-    groups = {}
-    for (x, y), style in cells.items():
-        groups.setdefault(style, []).append(f"M{x * STEP} {y * STEP}h0")
-    return "".join(f'<path stroke="{color}" stroke-width="{size:g}" d="{"".join(d)}"/>'
-                   for (color, size), d in groups.items())
-
 def draw(levels, cols, theme, text):
-    """Two moving strokes: the snake, and a trail behind it painted with the finished picture."""
+    """Plain circles that change colour in batches while the body hides them: the cheapest to paint per frame."""
     ramp, ink, body = theme
     word = phrase(text, cols)
-    path = route(word | {c for c, v in levels.items() if v}, set(levels) | word, cols)
-    walk = 70
-    secs = round((len(path) - 1) / 22 / walk * 100, 1)
-    big = DOT * 2 + 1.6
-    before = {c: (ramp[levels.get(c, 0)], big if c in word else DOT * 2) for c in sorted(set(levels) | word)}
-    after = {c: (ink, big) if c in word else (ramp[0], DOT * 2 + .6) for c in before}
+    cells = set(levels) | word
+    path = route(word | {c for c, v in levels.items() if v}, cells, cols)
+    total = len(path) - 1
+    secs = round(total / SPEED / WALK * 100, 1)
+    first = {}
+    for i, cell in enumerate(path):
+        first.setdefault(cell, i)
+    groups = {}
+    for x, y in sorted(cells):
+        before = ramp[levels.get((x, y), 0)]
+        after, r = (ink, DOT + .8) if (x, y) in word else (ramp[0], DOT)
+        batch = first[x, y] // (BODY - 1) if before != after else None
+        groups.setdefault((batch, before, after), []).append(f'<circle cx="{x * STEP}" cy="{y * STEP}" r="{r:g}"/>')
+    css, dots = [], []
+    for n, ((batch, before, after), at) in enumerate(groups.items()):
+        moves = ""
+        if batch is not None:
+            t = min((batch + 1) * (BODY - 1) - 1, total) / total * WALK
+            css.append(f"@keyframes c{n}{{0%,{t:.2f}%{{fill:{before}}}{t + .1:.2f}%,97%{{fill:{after}}}100%{{fill:{before}}}}}")
+            moves = f' class="c" style="animation-name:c{n}"'
+        dots.append(f'<g fill="{after}"{moves}>{"".join(at)}</g>')
     line = "M" + "L".join(f"{x * STEP} {y * STEP}" for x, y in path)
-    length, long = (len(path) - 1) * STEP, BODY * STEP
+    length, long = total * STEP, BODY * STEP
     w, h = (cols - 1) * STEP + PAD * 2, (ROWS - 1) * STEP + PAD * 2
-    box = f'x="{-PAD}" y="{-PAD}" width="{w}" height="{h}"'
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-PAD} {-PAD} {w} {h}" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="A snake eats a year of contributions and leaves the words {text}">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-PAD} {-PAD} {w} {h}" role="img" aria-label="A snake eats a year of contributions and leaves the words {text}">
 <style>
-.t{{stroke-dasharray:{length};animation:t {secs}s linear infinite}}
-.s{{stroke-dasharray:{long} {length * 2};animation:s {secs}s linear infinite}}
-@keyframes t{{0%{{stroke-dashoffset:{length};opacity:1}}{walk}%,96%{{stroke-dashoffset:0;opacity:1}}100%{{stroke-dashoffset:0;opacity:0}}}}
-@keyframes s{{0%{{stroke-dashoffset:{long}}}{walk}%,100%{{stroke-dashoffset:{long - length}}}}}
-@media (prefers-reduced-motion:reduce){{.t{{animation:none}}.s{{display:none}}}}
+.c{{animation:{secs}s linear infinite}}
+.s{{fill:none;stroke:{body};stroke-width:{DOT * 2};stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:{long} {length * 2};animation:s {secs}s linear infinite}}
+@keyframes s{{0%{{stroke-dashoffset:{long}}}{WALK}%,100%{{stroke-dashoffset:{long - length}}}}}
+{"".join(css)}
+@media (prefers-reduced-motion:reduce){{.c{{animation:none}}.s{{display:none}}}}
 </style>
-<defs><pattern id="p" patternUnits="userSpaceOnUse" {box} viewBox="{-PAD} {-PAD} {w} {h}">{dots(after)}</pattern><path id="l" d="{line}"/></defs>
-{dots(before)}
-<use href="#l" class="t" stroke="url(#p)" stroke-width="15" stroke-linecap="butt"/>
-<use href="#l" class="s" stroke="{body}" stroke-width="{DOT * 2}"/>
+{"".join(dots)}
+<path class="s" d="{line}"/>
 </svg>''', secs
 
 if __name__ == "__main__":
