@@ -85,42 +85,40 @@ def route(targets, cols):
         path.append((path[-1][0] + 1, path[-1][1]))
     return path
 
+def dots(cells):
+    """Round-capped points, grouped so every colour and size is a single element."""
+    groups = {}
+    for (x, y), style in cells.items():
+        groups.setdefault(style, []).append(f"M{x * STEP} {y * STEP}h0")
+    return "".join(f'<path stroke="{color}" stroke-width="{size:g}" d="{"".join(d)}"/>'
+                   for (color, size), d in groups.items())
+
 def draw(levels, cols, theme, text):
+    """Two moving strokes: the snake, and a trail behind it painted with the finished picture."""
     ramp, ink, body = theme
     word = phrase(text, cols)
     path = [(x, 3) for x in range(-BODY - 1, -1)] + route(word | {c for c, v in levels.items() if v}, cols)
-    first = {}
-    for i, cell in enumerate(path):
-        first.setdefault(cell, i)
-    total = len(path) - 1
     walk = 70
-    secs = round(total / 22 / walk * 100, 1)
-    css, dots = [], []
-    for x in range(cols):
-        for y in range(ROWS):
-            if (x, y) not in levels and (x, y) not in word:
-                continue
-            start = ramp[levels.get((x, y), 0)]
-            end = ink if (x, y) in word else ramp[0]
-            attrs = ""
-            if start != end:
-                p, name = first[(x, y)] / total * walk, f"c{x}_{y}"
-                css.append(f"@keyframes {name}{{0%,{p:.2f}%{{fill:{start}}}{p + .4:.2f}%,96%{{fill:{end}}}}}")
-                attrs = f' style="animation-name:{name}"'
-            dots.append(f'<circle cx="{x * STEP}" cy="{y * STEP}" r="{DOT + 0.8 if (x, y) in word else DOT}" fill="{end}"{attrs}/>')
+    secs = round((len(path) - 1) / 22 / walk * 100, 1)
+    big = DOT * 2 + 1.6
+    before = {c: (ramp[levels.get(c, 0)], big if c in word else DOT * 2) for c in sorted(set(levels) | word)}
+    after = {c: (ink, big) if c in word else (ramp[0], DOT * 2 + .6) for c in before}
     line = "M" + "L".join(f"{x * STEP} {y * STEP}" for x, y in path)
-    length, long = total * STEP, BODY * STEP
+    length, long = (len(path) - 1) * STEP, BODY * STEP
     w, h = (cols - 1) * STEP + PAD * 2, (ROWS - 1) * STEP + EDGE * 2
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-PAD} {-EDGE} {w} {h}" role="img" aria-label="A snake eats a year of contributions and leaves the words {text}">
+    box = f'x="{-PAD}" y="{-EDGE}" width="{w}" height="{h}"'
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-PAD} {-EDGE} {w} {h}" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="A snake eats a year of contributions and leaves the words {text}">
 <style>
-circle{{animation:{secs}s linear infinite}}
-.s{{fill:none;stroke:{body};stroke-width:{DOT * 2};stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:{long} {length * 2};stroke-dashoffset:{long};animation:s {secs}s linear infinite}}
+.t{{stroke-dasharray:{length};animation:t {secs}s linear infinite}}
+.s{{stroke-dasharray:{long} {length * 2};animation:s {secs}s linear infinite}}
+@keyframes t{{0%{{stroke-dashoffset:{length};opacity:1}}{walk}%,96%{{stroke-dashoffset:0;opacity:1}}100%{{stroke-dashoffset:0;opacity:0}}}}
 @keyframes s{{0%{{stroke-dashoffset:{long}}}{walk}%,100%{{stroke-dashoffset:{long - length}}}}}
-{"".join(css)}
-@media (prefers-reduced-motion:reduce){{circle{{animation:none!important}}.s{{display:none}}}}
+@media (prefers-reduced-motion:reduce){{.t{{animation:none}}.s{{display:none}}}}
 </style>
-{"".join(dots)}
-<path class="s" d="{line}"/>
+<defs><pattern id="p" patternUnits="userSpaceOnUse" {box} viewBox="{-PAD} {-EDGE} {w} {h}">{dots(after)}</pattern><path id="l" d="{line}"/></defs>
+{dots(before)}
+<use href="#l" class="t" stroke="url(#p)" stroke-width="15" stroke-linecap="butt"/>
+<use href="#l" class="s" stroke="{body}" stroke-width="{DOT * 2}"/>
 </svg>''', secs
 
 if __name__ == "__main__":
