@@ -9,7 +9,6 @@ import urllib.request
 from collections import deque
 
 ROWS, STEP, DOT, PAD = 7, 16, 5, 8
-EDGE = STEP + DOT + 1  # room for the snake to pass above and below the grid
 BODY = 7
 GLYPHS = {
     "S": "### #.. ### ..# ###", "T": "### .#. .#. .#. .#.", "I": "# # # # #",
@@ -53,34 +52,50 @@ def phrase(text, cols):
         sys.exit("The phrase is wider than the graph")
     return {(cx + left, cy) for cx, cy in cells}
 
-def route(targets, cols):
-    """Walk to the nearest target, favouring the left, never through the snake's own body."""
-    path, left = [(-1, 3)], set(targets)
-    while left:
-        edge = min(x for x, _ in left)
-        body = set(path[-BODY:])
-        seen, queue, best = {path[-1]: None}, deque([(path[-1], 0)]), None
-        while queue:
-            cell, dist = queue.popleft()
-            if best and dist > best[0]:
-                break
-            if cell in left:
-                score = dist + 1.5 * (cell[0] - edge)
-                if not best or score < best[0]:
-                    best = (score, cell)
-            for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-                n = (cell[0] + dx, cell[1] + dy)
-                if n not in seen and n not in body and -2 <= n[0] <= cols and -1 <= n[1] <= ROWS:
-                    seen[n] = cell
-                    queue.append((n, dist + 1))
-        if not best:
-            sys.exit("The snake trapped itself")
-        leg, cell = [], best[1]
+def walk(path, cells, limit=10**6):
+    """Every dot the snake can reach without touching the part of its body that has not moved on yet."""
+    busy = {cell: BODY - i for i, cell in enumerate(reversed(path[-BODY:]))}
+    seen, dist, queue = {path[-1]: None}, {path[-1]: 0}, deque([path[-1]])
+    while queue and len(seen) <= limit:
+        cell = queue.popleft()
+        for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            n = (cell[0] + dx, cell[1] + dy)
+            if n in cells and n not in seen and busy.get(n, 0) <= dist[cell] + 1:
+                seen[n], dist[n] = cell, dist[cell] + 1
+                queue.append(n)
+    return seen, dist
+
+def leg(path, goals, cells, cols):
+    """Steps to the nearest goal, favouring the left and skipping goals that would box the snake in."""
+    seen, dist = walk(path, cells)
+    def steps(cell):
+        out = []
         while cell != path[-1]:
-            leg.append(cell)
+            out.append(cell)
             cell = seen[cell]
-        path += reversed(leg)
+        return out[::-1]
+    edge = min(x for x, _ in goals)
+    ranked = sorted(goals & seen.keys(), key=lambda c: (dist[c] + 1.5 * (c[0] - edge), c))
+    for cell in ranked:
+        way = steps(cell)
+        if len(walk(path[-BODY:] + way, cells, BODY)[0]) > BODY or (cell[0] == cols - 1 and goals <= set(way)):
+            return way
+    if ranked:
+        return steps(ranked[0])
+    if len(seen) > 1 and len(path) < 2000:
+        return steps(list(seen)[-1])  # boxed in: walk on until the tail clears
+    x, y = path[-1]
+    near = [c for c in cells if abs(c[0] - x) + abs(c[1] - y) == 1]
+    return [max(near, key=lambda c: path[::-1].index(c) if c in path else len(path))]  # last resort: cross the tail
+
+def route(targets, cells, cols):
+    """Enter on the left, walk to the nearest target favouring the left, leave on the right."""
+    path, left = [(x, 3) for x in range(-BODY - 1, 0)], set(targets)
+    while left:
+        path += leg(path, left, cells, cols)
         left -= set(path)
+    while path[-1][0] < cols - 1:
+        path += leg(path, {c for c in cells if c[0] == cols - 1}, cells, cols)
     while path[-1][0] < cols + BODY + 1:
         path.append((path[-1][0] + 1, path[-1][1]))
     return path
@@ -97,7 +112,7 @@ def draw(levels, cols, theme, text):
     """Two moving strokes: the snake, and a trail behind it painted with the finished picture."""
     ramp, ink, body = theme
     word = phrase(text, cols)
-    path = [(x, 3) for x in range(-BODY - 1, -1)] + route(word | {c for c, v in levels.items() if v}, cols)
+    path = route(word | {c for c, v in levels.items() if v}, set(levels) | word, cols)
     walk = 70
     secs = round((len(path) - 1) / 22 / walk * 100, 1)
     big = DOT * 2 + 1.6
@@ -105,9 +120,9 @@ def draw(levels, cols, theme, text):
     after = {c: (ink, big) if c in word else (ramp[0], DOT * 2 + .6) for c in before}
     line = "M" + "L".join(f"{x * STEP} {y * STEP}" for x, y in path)
     length, long = (len(path) - 1) * STEP, BODY * STEP
-    w, h = (cols - 1) * STEP + PAD * 2, (ROWS - 1) * STEP + EDGE * 2
-    box = f'x="{-PAD}" y="{-EDGE}" width="{w}" height="{h}"'
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-PAD} {-EDGE} {w} {h}" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="A snake eats a year of contributions and leaves the words {text}">
+    w, h = (cols - 1) * STEP + PAD * 2, (ROWS - 1) * STEP + PAD * 2
+    box = f'x="{-PAD}" y="{-PAD}" width="{w}" height="{h}"'
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-PAD} {-PAD} {w} {h}" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="A snake eats a year of contributions and leaves the words {text}">
 <style>
 .t{{stroke-dasharray:{length};animation:t {secs}s linear infinite}}
 .s{{stroke-dasharray:{long} {length * 2};animation:s {secs}s linear infinite}}
@@ -115,7 +130,7 @@ def draw(levels, cols, theme, text):
 @keyframes s{{0%{{stroke-dashoffset:{long}}}{walk}%,100%{{stroke-dashoffset:{long - length}}}}}
 @media (prefers-reduced-motion:reduce){{.t{{animation:none}}.s{{display:none}}}}
 </style>
-<defs><pattern id="p" patternUnits="userSpaceOnUse" {box} viewBox="{-PAD} {-EDGE} {w} {h}">{dots(after)}</pattern><path id="l" d="{line}"/></defs>
+<defs><pattern id="p" patternUnits="userSpaceOnUse" {box} viewBox="{-PAD} {-PAD} {w} {h}">{dots(after)}</pattern><path id="l" d="{line}"/></defs>
 {dots(before)}
 <use href="#l" class="t" stroke="url(#p)" stroke-width="15" stroke-linecap="butt"/>
 <use href="#l" class="s" stroke="{body}" stroke-width="{DOT * 2}"/>
