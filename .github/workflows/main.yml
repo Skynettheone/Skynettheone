@@ -2,7 +2,7 @@ name: snake
 
 on:
   schedule:
-    - cron: "0 */12 * * *"
+    - cron: "17 5,17 * * *"
   workflow_dispatch:
   push:
     branches: [main]
